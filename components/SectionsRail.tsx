@@ -4,6 +4,28 @@ import { useEngine } from "@/engine/runtime/store";
 import { findActiveSection } from "@/engine/runtime/sections";
 
 /**
+ * Scroll the page to the position that corresponds to the section's
+ * mid-progress. Required because ScrollDriver derives engine progress
+ * from window.scrollY on every scroll event — calling setProgress() on
+ * its own would be reverted as soon as the user touches the wheel.
+ *
+ * The setProgress() call is kept as an immediate optimistic update so
+ * the camera/HUD respond instantly while the smooth scroll animation
+ * catches up.
+ */
+function seekToSection(
+  range: [number, number],
+  setProgress: (p: number) => void
+) {
+  const mid = (range[0] + range[1]) / 2;
+  setProgress(mid);
+  if (typeof window === "undefined") return;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  if (max <= 0) return;
+  window.scrollTo({ top: mid * max, behavior: "smooth" });
+}
+
+/**
  * Right-edge scene-card column. Mirrors the look of MotionLab's right
  * rail / Coca-Cola's section list — vertical stack of numbered chips,
  * one per Section. Click to seek scroll progress to the centre of that
@@ -25,7 +47,7 @@ export function SectionsRail() {
         return (
           <button
             key={s.id}
-            onClick={() => setProgress((s.range[0] + s.range[1]) / 2)}
+            onClick={() => seekToSection(s.range, setProgress)}
             className={`group flex items-center gap-3 rounded-l-xl border border-r-0 border-white/10 px-3 py-2 text-left transition ${
               isActive
                 ? "bg-white/10 text-white"
