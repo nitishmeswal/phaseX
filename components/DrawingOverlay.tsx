@@ -5,6 +5,7 @@ import { unprojectToPlaneZ0 } from "@/engine/runtime/cameraBridge";
 import type { BrushKind } from "@/engine/types";
 import { SceneGraphPatch } from "@/engine/types";
 import { getBrush } from "@/engine/brushes";
+import { executeLocalBrush, shouldHandleLocally } from "@/engine/runtime/localBrush";
 
 interface Props {
   enabled: boolean;
@@ -84,6 +85,28 @@ export function DrawingOverlay({
       bindToObject: bindToObject ?? undefined,
       color: brushDef.color,
     });
+
+    // Try local-first execution before hitting the API. Most brushes are
+    // pure math; only semantic brushes (vibe, morph) and any caption-driven
+    // brushes go through Claude.
+    if (shouldHandleLocally(brush, caption)) {
+      const localPatch = executeLocalBrush({
+        brush,
+        points3D,
+        caption: caption || undefined,
+        bindToObject: bindToObject ?? null,
+        scene: sceneGraph,
+      });
+      if (localPatch) {
+        const validated = SceneGraphPatch.safeParse(localPatch);
+        if (validated.success) {
+          applyPatch(validated.data);
+          onApplied?.();
+          setPoints([]);
+          return;
+        }
+      }
+    }
 
     setSubmitting(true);
     try {

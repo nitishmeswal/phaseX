@@ -63,13 +63,13 @@ export function SceneObjectView({ obj, events }: Props) {
         }
       }
       if (alive.spin) {
-        group.rotation.x += alive.spin[0] * 0.016;
-        group.rotation.y += alive.spin[1] * 0.016;
-        group.rotation.z += alive.spin[2] * 0.016;
+        group.rotation.x += alive.spin[0] * t;
+        group.rotation.y += alive.spin[1] * t;
+        group.rotation.z += alive.spin[2] * t;
       }
       if (alive.jitter) {
-        group.position.x += (Math.sin(t * 24 + seed) - 0.5) * alive.jitter;
-        group.position.z += (Math.cos(t * 27 + seed * 1.3) - 0.5) * alive.jitter;
+        group.position.x += Math.sin(t * 24 + seed) * alive.jitter;
+        group.position.z += Math.cos(t * 27 + seed * 1.3) * alive.jitter;
       }
     }
 
