@@ -118,6 +118,7 @@ export const heroCubeToOrb: SceneGraph = {
     },
   ],
   brushStrokes: [],
+  sections: [],
   scrollDriven: true,
   autoplayDuration: 0,
 };

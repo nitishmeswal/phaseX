@@ -1,4 +1,4 @@
-import type { SceneGraph, SceneGraphPatch, SceneObject, TimelineEvent } from "../types";
+import type { Section, SceneGraph, SceneGraphPatch, SceneObject, TimelineEvent } from "../types";
 
 export function applyPatch(graph: SceneGraph, patch: SceneGraphPatch): SceneGraph {
   let next: SceneGraph = { ...graph };
@@ -57,6 +57,19 @@ export function applyPatch(graph: SceneGraph, patch: SceneGraphPatch): SceneGrap
 
   if (patch.addBrushStrokes && patch.addBrushStrokes.length) {
     next.brushStrokes = [...(next.brushStrokes ?? []), ...patch.addBrushStrokes];
+  }
+
+  if (patch.upsertSections && patch.upsertSections.length) {
+    const byId = new Map<string, Section>(
+      (next.sections ?? []).map((s) => [s.id, s] as const)
+    );
+    for (const upd of patch.upsertSections) byId.set(upd.id, upd);
+    next.sections = Array.from(byId.values());
+  }
+
+  if (patch.removeSections && patch.removeSections.length) {
+    const rm = new Set(patch.removeSections);
+    next.sections = (next.sections ?? []).filter((s) => !rm.has(s.id));
   }
 
   return next;

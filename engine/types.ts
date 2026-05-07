@@ -245,6 +245,38 @@ export const BrushKind = z.enum([
 ]);
 export type BrushKind = z.infer<typeof BrushKind>;
 
+/**
+ * A Section is a single scroll-driven chapter of the experience — like a
+ * stanza in the Coca-Cola "Can → Bottle → Glass → Together" page. Each
+ * section owns:
+ *   • a sub-range of overall scroll progress [from, to]
+ *   • optional hero copy (eyebrow / title / body / cta) that fades in
+ *   • optional camera / lighting / postFx overrides applied while active
+ *
+ * Sections are PURELY a UX layer on top of the existing 0..1 timeline —
+ * they don't change how object timelines work, they just give the page
+ * its narrative spine and let users navigate.
+ */
+export const SectionCopy = z.object({
+  eyebrow: z.string().optional(),
+  title: z.string().optional(),
+  body: z.string().optional(),
+  cta: z.string().optional(),
+});
+export type SectionCopy = z.infer<typeof SectionCopy>;
+
+export const Section = z.object({
+  id: z.string(),
+  label: z.string(),
+  range: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]),
+  copy: SectionCopy.optional(),
+  cameraOverride: Camera.partial().optional(),
+  lightingOverride: Lighting.partial().optional(),
+  postFxOverride: PostFx.optional(),
+  accentColor: z.string().optional(),
+});
+export type Section = z.infer<typeof Section>;
+
 export const BrushStroke = z.object({
   id: z.string(),
   brush: BrushKind,
@@ -275,6 +307,7 @@ export const SceneGraph = z.object({
   objects: z.array(SceneObject).default([]),
   timeline: z.array(TimelineEvent).default([]),
   brushStrokes: z.array(BrushStroke).default([]),
+  sections: z.array(Section).default([]),
   scrollDriven: z.boolean().default(true),
   autoplayDuration: z.number().min(0).max(60).default(0),
 });
@@ -294,5 +327,7 @@ export const SceneGraphPatch = z.object({
   upsertTimeline: z.array(TimelineEvent).optional(),
   removeTimeline: z.array(z.string()).optional(),
   addBrushStrokes: z.array(BrushStroke).optional(),
+  upsertSections: z.array(Section).optional(),
+  removeSections: z.array(z.string()).optional(),
 });
 export type SceneGraphPatch = z.infer<typeof SceneGraphPatch>;

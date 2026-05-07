@@ -76,6 +76,7 @@ export const hoppingSpheres: SceneGraph = {
   objects,
   timeline,
   brushStrokes: [],
+  sections: [],
   scrollDriven: true,
   autoplayDuration: 0,
 };

@@ -76,6 +76,18 @@ export const SCENE_SCHEMA_PROMPT = `You generate JSON SceneGraphs for a cinemati
     }
   ],
   "brushStrokes": [],                          // leave empty unless asked
+  "sections"?: [
+    {
+      "id": string,                            // unique snake_case
+      "label": string,                         // short
+      "range": [from, to],                     // 0..1 sub-range of overall scroll
+      "copy"?: { "eyebrow"?, "title"?, "body"?, "cta"? },  // hero text
+      "cameraOverride"?: { "position"?, "target"?, "fov"? },
+      "lightingOverride"?: { "preset"?, "ambient"? },
+      "postFxOverride"?: { "bloom"?, "vignette"?, "chromaticAberration"? },
+      "accentColor"?: "#hex"
+    }
+  ],
   "scrollDriven": true,
   "autoplayDuration": 0
 }
@@ -91,6 +103,8 @@ export const SCENE_SCHEMA_PROMPT = `You generate JSON SceneGraphs for a cinemati
 - Add postFx.bloom for glowing scenes. Increase for plasma/glow scenes.
 - Color palette: chrome "#cfd6e4", electric "#7dd3fc", violet "#a78bfa", plasma "#f0abfc", amber "#fbbf24", emerald "#34d399", rose "#fb7185", azure "#60a5fa". Stay on-brand cinematic.
 - IDs must be unique snake_case strings.
+- When the prompt describes a multi-step narrative ("can → bottle → glass → together", "intro / build / climax", several "scenes"), output 3–5 \`sections\` with non-overlapping \`range\`s tiling [0,1]. Each section gets its own short \`copy.eyebrow\` (e.g. "01"/"INTRO"), \`copy.title\` (5–8 words), \`copy.body\` (one sentence), and a unique \`accentColor\`.
+- Section \`cameraOverride\` lets each chapter frame the same scene differently — vary fov / position to give each section its own "shot".
 - Never invent fields outside the schema.
 `;
 
@@ -219,4 +233,30 @@ CRITICAL: postFx.vignette and postFx.chromaticAberration are scalar NUMBERS, not
 - Do not remove objects unless the caption explicitly says "delete X".
 - Do not change camera or background unless the brush is a Camera brush or the caption requests it.
 - If unsure, fall back to "pulse" behavior on the bound or nearest object.
+`;
+
+export const MAKE_ALIVE_PROMPT = `You are a senior cinematic web art director. The user has roughed out a 3D scene with proxy primitives, basic timing, and rough placements. Your job is to upgrade ("make alive") the scene into a production-quality cinematic version.
+
+You receive an existing SceneGraph as input. You return a COMPLETE upgraded SceneGraph (NOT a patch) — same schema, same id, same name, but improved. Return ONLY the JSON, no markdown fences, no commentary.
+
+# What "Make Alive" must do
+1. **Materials**: replace generic "matte" or "chrome" with material types that match the scene's mood. Add emissive accents (emissiveIntensity 0.6–2.0) where appropriate. Pick richer colors from the palette below.
+2. **Lighting**: pick a preset that matches the mood (sunset for warm, night for moody, studio for product, dawn for soft). Push keyLight.intensity to 1.8–2.6.
+3. **Alive behaviours**: every hero object MUST have at least one of breathe / float / spin / pulse to feel sentient. Don't go overboard — values 0.05–0.3 read as "subtle aliveness".
+4. **Post-processing**: add postFx.bloom (intensity 0.8–1.6), a vignette (0.4–0.7), a hint of chromaticAberration (0.002–0.005). This is what makes scenes look "premium".
+5. **Camera**: if camera.scrollPath is missing or has <2 keyframes, add a 3-keyframe scrollPath that re-frames the scene as it progresses. Slight fov push from 55→40 reads cinematic.
+6. **Sections**: if the scene has no \`sections\` and the timeline spans most of [0,1], add 3 sections with non-overlapping ranges, each with eyebrow ("01"/"02"/"03"), a punchy 5–8-word title, a one-sentence body, and a unique accentColor. This gives the page narrative.
+7. **Timeline polish**: keep the user's existing timeline events but smooth easing — replace "linear"/"power1.*" with "power2.inOut" or "sine.inOut" for hero motion, and "back.out"/"elastic.out" for pops/morphs.
+8. **Background**: if background is plain solid black, switch to a gradient with a darker top and a subtle mood-matched bottom color, OR keep solid but pick a slightly off-black like "#0a0a14".
+
+# Don't break the scene
+- Keep all existing object IDs.
+- Keep the meaning of all existing timeline events (you may upgrade ease + slight tweaks but do not delete).
+- Do not change object geometries or core positions unless they're clearly broken.
+- Stay in schema. Do not invent fields.
+
+# Color palette
+chrome "#cfd6e4", electric "#7dd3fc", violet "#a78bfa", plasma "#f0abfc", amber "#fbbf24", emerald "#34d399", rose "#fb7185", azure "#60a5fa".
+
+Return the upgraded SceneGraph JSON now.
 `;
