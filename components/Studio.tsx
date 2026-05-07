@@ -12,6 +12,10 @@ import { ScrollDriver } from "./ScrollDriver";
 import { BrushPalette } from "./BrushPalette";
 import { DrawingOverlay } from "./DrawingOverlay";
 import { Onboarding } from "./Onboarding";
+import { SectionsHud } from "./SectionsHud";
+import { SectionsRail } from "./SectionsRail";
+import { MakeAliveButton } from "./MakeAliveButton";
+import { LayersPanel } from "./LayersPanel";
 import type { BrushKind } from "@/engine/types";
 
 export function Studio() {
@@ -62,9 +66,19 @@ export function Studio() {
           <Inspector />
         </div>
 
-        {/* Left rail (only in draw mode) */}
-        {mode === "draw" ? (
-          <div className="absolute left-4 top-24 z-10 pointer-events-none">
+        {/* Cinematic hero copy + sections rail */}
+        <SectionsHud />
+        <SectionsRail />
+
+        {/* Make Alive — promote draft to production via AI */}
+        <div className="absolute right-4 bottom-20 z-20 pointer-events-none">
+          <MakeAliveButton />
+        </div>
+
+        {/* Left rail (Layers always; Brush palette only in draw mode) */}
+        <div className="absolute left-4 top-24 z-10 pointer-events-none flex flex-col gap-3">
+          <LayersPanel />
+          {mode === "draw" ? (
             <BrushPalette
               brush={brush}
               setBrush={setBrush}
@@ -73,8 +87,8 @@ export function Studio() {
               caption={caption}
               setCaption={setCaption}
             />
-          </div>
-        ) : null}
+          ) : null}
+        </div>
 
         {/* Bottom scrubber */}
         <div className="absolute inset-x-0 bottom-0 z-10 flex justify-center p-4 pointer-events-none">

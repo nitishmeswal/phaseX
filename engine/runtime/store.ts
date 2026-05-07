@@ -39,6 +39,7 @@ export const useEngine = create<EngineState>((set, get) => ({
     objects: [],
     timeline: [],
     brushStrokes: [],
+    sections: [],
     scrollDriven: true,
     autoplayDuration: 0,
   },

@@ -77,6 +77,7 @@ export const breathingGrid: SceneGraph = {
   objects,
   timeline,
   brushStrokes: [],
+  sections: [],
   scrollDriven: true,
   autoplayDuration: 0,
 };
